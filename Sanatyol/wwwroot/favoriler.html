@@ -1,0 +1,128 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+</head>
+<body>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Favorilerim | Sanatyol</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --danger: #e74c3c;
+            --light: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--light);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .remove-btn {
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            background: none;
+            float: right;
+        }
+
+        .back-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <button class="back-btn" onclick="location.href='index.html'">← Galeriye Dön</button>
+
+    <header>
+        <h1>Beğendiğim Eserler ❤️</h1>
+    </header>
+
+    <div class="container" id="favGrid">
+    </div>
+
+    <script>
+        // LocalStorage'dan favori ID'lerini al
+        let favorites = JSON.parse(localStorage.getItem('favs')) || [];
+
+        window.onload = favorileriYukle;
+
+        async function favorileriYukle() {
+            const grid = document.getElementById('favGrid');
+            grid.innerHTML = '';
+
+            if (favorites.length === 0) {
+                grid.innerHTML = "<h3>Henüz favori ürününüz yok.</h3>";
+                return;
+            }
+
+            // Favori listesindeki her bir ID için veritabanından güncel bilgiyi çek
+            for (let id of favorites) {
+                const response = await fetch(`/api/Product/search?query=`); // Basitlik için tüm ürünleri çektik, filtreleyebiliriz
+                const allProducts = await response.json();
+                const p = allProducts.find(item => item.id === id);
+
+                if (p) {
+                    grid.innerHTML += `
+                        <div class="product-card" id="card-${p.id}">
+                            <button class="remove-btn" onclick="favSil(${p.id})">Kaldır ✕</button>
+                            <h3>${p.title}</h3>
+                            <p>Sanatçı: ${p.artistName}</p>
+                            <div style="font-weight:bold; color:#27ae60;">${p.price} TL</div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function favSil(productId) {
+            favorites = favorites.filter(id => id !== productId);
+            localStorage.setItem('favs', JSON.stringify(favorites));
+            document.getElementById(`card-${productId}`).remove();
+            if(favorites.length === 0) location.reload();
+        }
+    </script>
+</body>
+</html>

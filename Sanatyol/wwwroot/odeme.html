@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+</head>
+<body>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ödeme Özeti | Sanatyol</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f7f6;
+            padding: 40px;
+        }
+
+        .checkout-box {
+            background: white;
+            max-width: 500px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 70%;
+            padding: 10px;
+            margin-right: 5%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .apply-btn {
+            padding: 10px 15px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-box">
+        <h2>Sipariş Özeti</h2>
+        <div id="urunListesi"></div>
+        <hr>
+        <p>Ara Toplam: <span id="araToplam">0</span> TL</p>
+        <div style="margin: 20px 0;">
+            <input type="text" id="couponCode" placeholder="Grup İndirim Kodu Girin">
+            <button class="apply-btn" onclick="indirimUygula()">Uygula</button>
+        </div>
+        <h3 style="color:#27ae60;">Ödenecek Tutar: <span id="sonToplam">0</span> TL</h3>
+        <button onclick="alert('Tez Projesi: Ödeme başarıyla simüle edildi!')" style="width:100%; padding:15px; background:#27ae60; color:white; border:none; border-radius:8px; font-size:1.1em; cursor:pointer;">Siparişi Tamamla</button>
+    </div>
+
+    <script>
+        let sepet = JSON.parse(localStorage.getItem('cart')) || [];
+        let toplam = sepet.reduce((acc, curr) => acc + curr.price, 0);
+
+        document.getElementById('araToplam').innerText = toplam.toFixed(2);
+        document.getElementById('sonToplam').innerText = toplam.toFixed(2);
+
+        function indirimUygula() {
+            let kod = document.getElementById('couponCode').value;
+            // Burası senin backend'deki indirim kontrolüne gidecek
+            if (kod.length > 3) { // Basit simülasyon
+                let yeniToplam = toplam * 0.85; // %15 indirim
+                document.getElementById('sonToplam').innerText = yeniToplam.toFixed(2);
+                alert("Grup indirimi başarıyla uygulandı! (%15)");
+            }
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ödeme Yap | Sanatyol</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .pay-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .confirm-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+            .confirm-btn:hover {
+                background: #219150;
+            }
+    </style>
+</head>
+<body>
+    <div class="pay-card">
+        <h2>💳 Ödeme Onayı</h2>
+        <p id="tutarMetni" style="font-size: 1.2em; font-weight: bold; color: #2c3e50;"></p>
+        <input type="text" placeholder="Kart Üzerindeki İsim">
+        <input type="text" placeholder="16 Haneli Kart Numarası">
+        <div style="display: flex; gap: 10px;">
+            <input type="text" placeholder="AA/YY">
+            <input type="text" placeholder="CVV">
+        </div>
+        <button class="confirm-btn" onclick="siparisTamamla()">Ödemeyi Tamamla</button>
+    </div>
+
+    <script>
+        // Tutarı hafızadan al ve göster
+        const tutar = localStorage.getItem('odenecekTutar');
+        document.getElementById('tutarMetni').innerText = "Ödenecek Toplam: " + tutar + " TL";
+
+        function siparisTamamla() {
+            alert("Siparişiniz başarıyla alındı! Sanat eserleriniz kargoya hazırlanıyor.");
+            localStorage.removeItem('cart'); // Satın alımdan sonra sepeti boşalt
+            window.location.href = 'index.html'; // Ana sayfaya dön
+        }
+    </script>
+</body>
+</html>

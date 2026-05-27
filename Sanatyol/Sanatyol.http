@@ -1,0 +1,6 @@
+@Sanatyol_HostAddress = http://localhost:5093
+
+GET {{Sanatyol_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

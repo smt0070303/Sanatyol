@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanatyol | Sanatın Dijital Mağazası</title>
+    <style> 
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --danger: #e74c3c;
+            --light: #f4f7f6;
+        }
+
+
+
+        <div id="sepetModal" style="display:none; position:fixed; top:15%; left:30%; width:40%; min-width:320px; background:white; border:2px solid #2c3e50; padding:25px; z-index:9999; border-radius:15px; box-shadow: 0 15px 50px rgba(0,0,0,0.3); color: black;" >
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;" >
+        <h2 style="margin:0;" > 🛒 Sepetiniz</h2 >
+        <div class="cart-icon" onclick="sepetiAc()" style="cursor:pointer; position: relative;" >
+        🛒 <span id="sepetSayisi" > 0</span >
+        </div >
+
+
+        <span id="sepetSayisi" style="position: absolute; top: -5px; right: -5px; background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px;" > 0</span >
+        </div >
+        <button onclick="sepetiKapat()" style="background:none; border:none; font-size:24px; cursor:pointer;" > &times;</button >
+        </div >
+
+        <div id="sepetIcerik" style="max-height:300px; overflow-y:auto; margin-bottom:20px; border-bottom:1px solid #eee;" >
+        </div >
+
+        <div id="sepetToplam" style="padding:10px 0;" >
+        <strong > Toplam: 0 TL</strong >
+        </div >
+
+        <div style="margin-top:20px; display:flex; gap:10px;" >
+        <button onclick="sepetiKapat()" style="flex:1; padding:12px; border-radius:8px; border:1px solid #ddd; cursor:pointer;" > Kapat</button >
+        <button onclick="odemeSayfasinaGit()" style="flex:1; padding:12px; background:#27ae60; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;" > Ödemeye Git</button >
+        </div >
+        </div >
+
+        <div id="sepetOverlay" onclick="sepetiKapat()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;" > </div >
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background: var(--light);
+            color: #333;
+        }
+
+        /* Header & Nav */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        nav {
+            background: white;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .search-box {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            width: 300px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+            .search-box:focus {
+                border-color: var(--secondary);
+                box-shadow: 0 0 5px rgba(39, 174, 96, 0.3);
+            }
+
+        select {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+
+        /* Ürün Listesi Grid */
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            // Kartın içine gelecek olan buton kodu <button onclick="sepeteEkle(${p.id}, '${p.title}', ${p.price})" style="width:100%; background:#2c3e50; color:white; border:none; padding:8px; border-radius:5px; cursor:pointer; margin-top:5px;">Sepete Ekle</button>
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .product-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 12px 20px rgba(0,0,0,0.15);
+            }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .artist {
+            color: #7f8c8d;
+            font-style: italic;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .price-tag {
+            font-size: 1.4rem;
+            color: var(--secondary);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        /* Favori Kalp İkonu */
+        .fav-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ccc;
+            transition: 0.3s;
+            user-select: none;
+        }
+
+            .fav-btn.active {
+                color: var(--danger);
+            }
+
+        /* İndirim Alanı */
+        .discount-section {
+            background: #f9f9f9;
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .discount-input {
+            width: 70%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .apply-btn {
+            padding: 8px 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SANATYOL</h1>
+        <p>Sanat eserlerini keşfet, arkadaşınla indirimli satın al!</p>
+    </header>
+
+    <nav>
+        <input type="text" id="searchInput" class="search-box" placeholder="Eser veya sanatçı ara..." onkeyup="urunleriGetir()">
+        <select id="categorySelect" onchange="urunleriGetir()">
+            <option value="">Tüm Kategoriler</option>
+            <option value="1">Tablo / Resim</option>
+            <option value="2">Heykel</option>
+            <option value="3">Dijital Sanat</option>
+        </select>
+        <div style='' display:flex; gap:15px; align_items:center;''>
+            
+           
+            <div class="wishlist-icon" style="cursor:pointer; display:inline-block; margin-right:15px;">
+                ❤️ <span id="favoriSayisi">0</span>
+            </div>
+            <div class="cart-icon" onclick="sepetiAc()" style="cursor:pointer; position: relative;">
+                🛒 <span id="sepetSayisi">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" id="productGrid">
+    </div>
+
+    <div class="footer">
+        &copy; 2025 Sanatyol  - Tüm Hakları Saklıdır.
+    </div>
+
+    <script>
+        // Favorileri yerel hafızada (localStorage) tutacağız
+        let favorites = JSON.parse(localStorage.getItem('favs')) || [];
+
+        // Sayfa yüklendiğinde tüm ürünleri getir
+        window.onload = urunleriGetir;
+
+        async function urunleriGetir() {
+            try {
+                const response = await fetch('/api/Product/all');
+                const products = await response.json();
+                const grid = document.getElementById('productGrid');
+                if (!grid) return;
+
+                grid.innerHTML = '';
+
+                products.forEach(p => {
+                    // Favori kontrolü
+                    const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                    const isFav = favorites.includes(p.id);
+
+                    // Kart tasarımı
+                    grid.innerHTML += `
+                            <div class="product-card">
+                                <img src="${p.imageUrl || p.ImageUrl || 'https://via.placeholder.com/300x200?text=Eser+Yukleniyor'}"
+                                     style="width:100%; height:200px; object-fit:cover; border-radius:10px 10px 0 0;"
+                                     alt="${p.title}">
+                                <div class="product-info">
+                                    <div class="product-title">${p.title}</div>
+                                    <span class="artist">Sanatçı: ${p.artistName}</span>
+                                    <div class="price-tag">${p.price} TL</div>
+                                    <button class="apply-btn" style="width:100%;" onclick="sepeteEkle(${p.id}, '${p.title}', ${p.price})">
+                                        🛒 Sepete Ekle
+                                    </button>
+                                </div>
+                            </div>`;
+                });
+            } catch (error) {
+                console.error("Ürünler listelenirken bir hata oluştu:", error);
+            }
+        }
+
+        // Sayfa yüklendiğinde çalıştır
+        document.addEventListener('DOMContentLoaded', urunleriGetir);
+
+        async function indirimUygula(productId) {
+            const kod = document.getElementById(`input-${productId}`).value;
+            const response = await fetch(`/api/Cart/calculate-price?productId=${productId}&discountCode=${kod}`);
+            const data = await response.json();
+
+            const priceElement = document.getElementById(`price-${productId}`);
+            const statusElement = document.getElementById(`status-${productId}`);
+
+            if (data.finalPrice < data.originalPrice) {
+                priceElement.innerHTML = `<del style="font-size:14px; color:gray;">${data.originalPrice} TL</del> ${data.finalPrice} TL`;
+                statusElement.style.color = "green";
+            } else {
+                statusElement.style.color = "red";
+            }
+            statusElement.innerText = data.status;
+        }
+
+        function favEkle(element, productId) {
+            if (favorites.includes(productId)) {
+                favorites = favorites.filter(id => id !== productId);
+                element.classList.remove('active');
+            } else {
+                favorites.push(productId);
+                element.classList.add('active');
+            }
+            localStorage.setItem('favs', JSON.stringify(favorites));
+        }
+
+        function favorileriGoster() {
+            alert("Favorilediğiniz ürün ID'leri: " + favorites.join(", "));
+        }
+
+        // Sayfa yüklendiğinde sepeti hafızadan al
+        let sepet = JSON.parse(localStorage.getItem('cart')) || [];
+        let favoriler = JSON.parse(localStorage.getItem('wishlist')) || [];
+        function sepetiAc() {
+            const modal = document.getElementById('sepetModal');
+            const overlay = document.getElementById('sepetOverlay');
+
+            if (modal) {
+                modal.style.display = 'block';
+                if (overlay) overlay.style.display = 'block';
+                sepetiListele(); // Sepet içeriğini güncelleyerek gösterir
+            } else {
+                console.error("Hata: sepetModal elemanı hala bulunamadı. Lütfen HTML kısmını kontrol edin.");
+            }
+        }
+
+        function sepetiKapat() {
+            const modal = document.getElementById('sepetModal');
+            const overlay = document.getElementById('sepetOverlay');
+            if (modal) modal.style.display = 'none';
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        function sepeteEkle(id, title, price) {
+            sepet.push({ id, title, price });
+            localStorage.setItem('cart', JSON.stringify(sepet));
+            updateSepetSayisi();
+            alert(title + " sepete eklendi!");
+        }
+
+        function updateSepetSayisi() {
+            const sayiElement = document.getElementById('sepetSayisi');
+            if (sayiElement) sayiElement.innerText = sepet.length;
+        }
+
+        function sepetiListele() {
+            const liste = document.getElementById('sepetIcerik');
+            const toplamDiv = document.getElementById('sepetToplam');
+            if (!liste || !toplamDiv) return;
+
+            liste.innerHTML = '';
+            let toplam = 0;
+
+            if (sepet.length === 0) {
+                liste.innerHTML = "<p style='color:black;'>Sepetiniz boş.</p>";
+                toplamDiv.innerHTML = "<strong style='color:black;'>Toplam: 0 TL</strong>";
+                return;
+            }
+
+            sepet.forEach((item, index) => {
+                toplam += item.price;
+                liste.innerHTML += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:5px; color:black;">
+                    <span>${item.title}</span>
+                    <span>${item.price} TL <button onclick="sepettenCikar(${index})" style="color:red; border:none; background:none; cursor:pointer;">✕</button></span>
+                </div>`;
+            });
+
+            toplamDiv.innerHTML = `
+                <div id="fiyatGosterge" style="font-size:1.2em; font-weight:bold; color:black; margin-bottom:10px;">
+                    Toplam: ${toplam.toFixed(2)} TL
+                </div>
+                <div style="display:flex; gap:5px; background:#f9f9f9; padding:10px; border-radius:8px;">
+                    <input type="text" id="indirimKoduInput" placeholder="İndirim Kodu (GRUP15)" style="flex:2; padding:8px; border:1px solid #ddd; border-radius:5px;">
+                        <button onclick="indirimUygula(${toplam})" style="flex:1; background:#2c3e50; color:white; border:none; border-radius:5px; cursor:pointer;">Uygula</button>
+                </div>`;
+        }
+
+        function sepettenCikar(index) {
+            sepet.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(sepet));
+            updateSepetSayisi();
+            sepetiListele();
+        }
+
+        function indirimUygula(eskiToplam) {
+            const kodInput = document.getElementById('indirimKoduInput');
+            const gosterge = document.getElementById('fiyatGosterge');
+            if (!kodInput || !gosterge) return;
+
+            if (kodInput.value === "GRUP15") {
+                let yeniFiyat = eskiToplam * 0.85;
+                gosterge.innerHTML = `
+                <span style="text-decoration:line-through; color:red; font-size:0.8em;">${eskiToplam.toFixed(2)} TL</span><br>
+                    <span style="color:green;">Grup İndirimi: ${yeniFiyat.toFixed(2)} TL</span>`;
+                alert("İndirim uygulandı!");
+            } else {
+                alert("Geçersiz kod!");
+            }
+        }
+        function odemeSayfasinaGit() {
+            if (sepet.length === 0) {
+                alert("Sepetiniz boş! Önce birkaç sanat eseri eklemelisiniz.");
+                return;
+            }
+
+            // Sepet toplamını localStorage'a kaydedelim (Ödeme sayfasında göstermek için)
+            let toplam = 0;
+            sepet.forEach(item => toplam += item.price);
+
+            // Eğer indirim uygulandıysa, o tutarı da kaydedebiliriz
+            localStorage.setItem('odenecekTutar', toplam.toFixed(2));
+
+            // Ödeme sayfasına yönlendir
+            window.location.href = 'odeme.html';
+        }
+        function favoriyeEkle(id, title, price, imageUrl) {
+            // Ürün zaten favorilerde mi kontrol et
+            const varMi = favoriler.find(item => item.id === id);
+
+            if (varMi) {
+                alert("Bu tablo zaten favorilerinizde!");
+            } else {
+                const urun = { id, title, price, imageUrl };
+                favoriler.push(urun);
+                localStorage.setItem('wishlist', JSON.stringify(favoriler));
+                updateFavoriSayisi();
+                alert(title + " favorilere eklendi! ❤️");
+            }
+        }
+
+        function updateFavoriSayisi() {
+            const sayiElement = document.getElementById('favoriSayisi');
+            if (sayiElement) {
+                sayiElement.innerText = favoriler.length;
+            }
+        }
+
+        // Sayfa yüklendiğinde sayıyı güncellemek için:
+        updateFavoriSayisi();
+      
+
+        // Başlangıç ayarları
+        updateSepetSayisi();
+    </script>
+
+    <div id="sepetModal" style="display:none; position:fixed; top:15%; left:30%; width:40%; min-width:320px; background:white; border:2px solid #2c3e50; padding:25px; z-index:9999; border-radius:15px; box-shadow: 0 15px 50px rgba(0,0,0,0.3); color: black;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2 style="margin:0;">🛒 Sepetiniz</h2>
+            <button onclick="sepetiKapat()" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+        </div>
+
+        <div id="sepetIcerik" style="max-height:300px; overflow-y:auto; margin-bottom:20px; border-bottom:1px solid #eee;">
+        </div>
+
+        <div id="sepetToplam" style="padding:10px 0; font-weight:bold;">
+            Toplam: 0 TL
+        </div>
+
+        <div style="margin-top:20px; display:flex; gap:10px;">
+            <button onclick="sepetiKapat()" style="flex:1; padding:12px; border-radius:8px; border:1px solid #ddd; cursor:pointer;">Kapat</button>
+            <button onclick="location.href='odeme.html'" style="flex:1; padding:12px; background:#27ae60; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold;">Ödemeye Git</button>
+        </div>
+    </div>
+
+    <div id="sepetOverlay" onclick="sepetiKapat()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9998;"></div>
+</body>
+</html>
